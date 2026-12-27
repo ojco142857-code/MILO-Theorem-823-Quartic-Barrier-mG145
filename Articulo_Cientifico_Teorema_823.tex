@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Cierre incondicional de la rama única de $N_* = 17$, $m_G = 145$ para toda escala $F = p^{2 k_1}$ mediante barrera cuártica negativa}}\\[0.35em]
+{\large Teorema \#823 del Índice Maestro de MILO (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la Sección~8.47 del proyecto MILO (\path{FORMAL_N3/PellM145_8_47.lean}, líneas 190--209), el Teorema~\#823 (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1}) cierra incondicionalmente la rama única $(1, 34, \varepsilon = +1)$ de $N_* = 17$ y $m_G = 145$ para todo primo impar $p$ y todo exponente natural $k_1 \in \mathbb{N}$ en la escala exacta de Nivel~3 ($F = p^{2 k_1}$). La demostración combina la factorización coprima de una potencia prima ($w_1 w_2 = p^{2 k_1}$, $w_1 < w_2 \implies w_1 = 1$, $w_2 = F$) con la identidad cuártica exacta $32 L_A^2 = 32 F^2 - 145 (F^2 - 1)^2 = -145 (F^2 - 2)^2 - 258 (F^2 - 2) - 81 < 0$. El presente artículo desarrolla la estructura diofántica completa de este cierre y certifica en Lean~4.36.0 + Mathlib cinco motores estructurales: cotas negativas sucesivas ($\le -81$, $\le -8\,992$, $\le -925\,408$), exclusión elemental de $k_1 = 0$ y cota $F \ge 9$, generalización a todo exponente $e \in \mathbb{N}$ y ambos signos $F = \pm p^e$, invariantes aritméticos de $145$ y $19\,584$ junto con la caracterización exacta $64 \mid F^2 - 1 \iff F \bmod 32 \in \{1, 31\}$, y necesidad constructiva de las hipótesis, todo corroborado independientemente en SymPy~1.14.0.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, rama única $m_G = 145$, factorización coprima de potencias primas, barrera cuártica negativa, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) permanece abierto desde el siglo~XVIII~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, tras el cierre de Nivel~1 ($N_1$) y Nivel~2 ($N_2$), el análisis de Nivel~3 ($N_3$) sobre $N_* = 17$ reduce todos los casos con $m_G > 1$ (Sección~8.46) a la rama única $(1, 34, \varepsilon = +1)$ con $m_G = 145$ y encaje $y = 2 AB$, regida por el sistema diofántico:
+\begin{align}
+  |g| &= A^2 - 34 B^2, \qquad w_1 w_2 = p^{2 k_1}, \qquad L_A^2 = |g|^2 - 19\,584 (AB)^2, \label{eq:m145_a} \\
+  w_1^2 &= A^2 - 32 AB - 34 B^2, \qquad w_2^2 = A^2 + 32 AB - 34 B^2. \label{eq:m145_b}
+\end{align}
+El Teorema~\#823 (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1}, líneas 190--209 de \path{FORMAL_N3/PellM145_8_47.lean}) demuestra que el sistema~\eqref{eq:m145_a}--\eqref{eq:m145_b} carece de solución para todo primo impar $p$ y todo $k_1 \in \mathbb{N}$:
+
+\begin{quote}
+\textbf{Teorema \#823 (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1}).} \emph{Para cualesquiera $g, L_A \in \mathbb{Z}$, $A, B, w_1, w_2, p, k_1 \in \mathbb{N}$ tales que $p$ es primo impar, $\gcd(|g|, p^{2 k_1}) = 1$, $A > 0$, $B > 0$ y se cumplen~\eqref{eq:m145_a}--\eqref{eq:m145_b}, se obtiene una contradicción ($\mathrm{False}$).}
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este artículo certifica incondicionalmente el Teorema~\#823 (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1}) y sus cinco motores estructurales sobre $\mathbb{Z}$ y $\mathbb{N}$, cerrando la rama única de $N_* = 17, m_G = 145$ para todo primo impar $p$ y todo $k_1 \in \mathbb{N}$. No cierra por sí solo la rama $m_G = 1$ de $N_* = 17$, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Factorización coprima de potencias primas y barrera cuártica}
+
+Sea $F = p^{2 k_1}$ (entero positivo impar). Sumando las dos ecuaciones de~\eqref{eq:m145_b} y usando $|g| = A^2 - 34 B^2$ se obtiene la identidad fundamental
+\[
+  w_1^2 + w_2^2 = 2 (A^2 - 34 B^2) = 2 |g|.
+\]
+Si un primo $q$ dividiera simultáneamente a $w_1$ y a $w_2$, entonces $q \mid w_1 w_2 = F$ (luego $q \neq 2$, al ser $F$ impar) y $q \mid w_1^2 + w_2^2 = 2 |g|$, de donde $q \mid |g|$, contradiciendo $\gcd(|g|, F) = 1$. Por tanto $\gcd(w_1, w_2) = 1$.
+
+Restando las dos ecuaciones de~\eqref{eq:m145_b} resulta $w_2^2 - w_1^2 = 64 AB > 0$ (pues $A, B > 0$), lo que fuerza $w_1 < w_2$. Como $w_1 w_2 = p^{2 k_1}$ es una potencia de un único primo $p$ y $\gcd(w_1, w_2) = 1$, el lema \path{coprime_mul_eq_prime_pow_of_lt} obliga necesariamente a $w_1 = 1$ y $w_2 = p^{2 k_1} = F$. Sustituyendo en~\eqref{eq:m145_b} se obtienen:
+\[
+  64 AB = F^2 - 1, \qquad 2 |g| = F^2 + 1.
+\]
+Multiplicando la ecuación $L_A^2 = |g|^2 - 19\,584 (AB)^2$ por $4\,096 = 128 \cdot 32$:
+\begin{align*}
+  4\,096 L_A^2 &= 1\,024 (2 |g|)^2 - 19\,584 (64 AB)^2 = 1\,024 (F^2 + 1)^2 - 19\,584 (F^2 - 1)^2 \\
+  &= 1\,024 \bigl((F^2 + 1)^2 - (F^2 - 1)^2\bigr) - 18\,560 (F^2 - 1)^2 = 4\,096 F^2 - 18\,560 (F^2 - 1)^2.
+\end{align*}
+Dividiendo ambos miembros por $128$ (observando $18\,560 = 128 \cdot 145$) resulta la \emph{identidad cuártica exacta}:
+\begin{equation}\label{eq:barrera}
+  32 L_A^2 = 32 F^2 - 145 (F^2 - 1)^2 = -145 (F^2 - 2)^2 - 258 (F^2 - 2) - 81.
+\end{equation}
+Como $64 AB = F^2 - 1 \ge 64$ implica $F^2 \ge 65 \ge 2$ (y más finamente $k_1 \ge 1 \implies F \ge 9 \implies F^2 \ge 81$), el miembro derecho de~\eqref{eq:barrera} es estrictamente negativo, en contradicción con $32 L_A^2 \ge 0$.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|r|r|r|l|}
+\hline
+$F$ & $F^2$ & $Q(F) = 32 F^2 - 145 (F^2 - 1)^2$ & Régimen aritmético \\
+\hline
+$1$ & $1$ & $+32$ & Exponente nulo $k_1 = 0$ (excluido por $A, B > 0$) \\
+$3$ & $9$ & $-8\,992$ & Menor potencia prima impar $p^e$ ($e = 1$) \\
+$5$ & $25$ & $-82\,720$ & Menor primo $p \equiv 1 \pmod 4$ ($e = 1$) \\
+$7$ & $49$ & $-332\,512$ & Primo $p = 7$ ($e = 1$) \\
+$9$ & $81$ & $-925\,408$ & Umbral exacto de Nivel 3 ($3^{2 \cdot 1}$, $k_1 \ge 1$) \\
+$25$ & $625$ & $-56\,439\,520$ & Menor cuadrado $p^2$ con $p \equiv 1 \pmod 4$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Valores exactos de la barrera cuártica $Q(F) = 32 F^2 - 145 (F^2 - 1)^2$ verificados en SymPy~1.14.0.}
+\end{center}
+
+\section{Invariantes aritméticos de $m_G = 145$ y obstáculo módulo $64$}
+
+Más allá del signo negativo de la cuártica~\eqref{eq:barrera}, los coeficientes de la rama única $(1, 34, \varepsilon = +1)$ exhiben una estructura aritmética exacta que se refleja en la congruencia $64 AB = F^2 - 1$:
+\begin{itemize}
+  \item El parámetro $m_G = 145 = 5 \cdot 29$ es el menor producto de dos primos distintos $1 \pmod 4$ y admite las dos representaciones gaussianas $145 = 1^2 + 12^2 = 8^2 + 9^2$.
+  \item El coeficiente $19\,584 = 4\,896 \cdot 4 = 2^7 \cdot 3^2 \cdot 17$ proviene del encaje $y = 2 AB$ en $L_A^2 = |g|^2 - 4\,896 y^2$. Al multiplicar por $4\,096 = 64^2$, el cruce exacto $19\,584 - 1\,024 = 18\,560 = 128 \cdot 145$ recupera exactamente $m_G = 145$ tras dividir por $128$.
+  \item Para que exista $(A, B) \in \mathbb{N}^2$ con $64 AB = F^2 - 1$, es necesario en particular que $64 \mid F^2 - 1$. Como el grupo de unidades $(\mathbb{Z}/64\mathbb{Z})^\times$ tiene exactamente cuatro elementos de orden divisor de~$2$, a saber $\{1, 31, 33, 63\}$, resulta la equivalencia exacta (Motor~4):
+  \[
+    64 \mid F^2 - 1 \iff F \bmod 32 \in \{1, 31\}.
+  \]
+\end{itemize}
+Para la escala de Nivel~3 ($F = p^{2 k_1}$), cuando $k_1 = 1$ se tiene $F = p^2 \equiv 1 \pmod 8$, y la condición $p^2 \equiv \pm 1 \pmod{32}$ equivale a $p^2 \equiv 1 \pmod{32}$, es decir $p \equiv \pm 1 \pmod{16}$. Así, todos los primos impares $p \in \{3, 5, 7, 11, 13\}$ ya quedan obstruidos por divisibilidad módulo~$64$ antes incluso de evaluar $L_A^2$, y el primer primo que supera el filtro módulo~$64$ es $p = 17$ ($17^2 = 289 \equiv 1 \pmod{32}$), donde la barrera cuártica~\eqref{eq:barrera} actúa con $Q(289) < -10^{12}$.
+
+\section{Motores estructurales certificados y necesidad de hipótesis}
+
+El objetivo Lake \path{Teorema823CierreIncondicionalMG145Verificado.lean} importa el extracto puro \path{Teorema823CierreIncondicionalMG145.lean} y certifica cinco motores estructurales:
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{identidad_cuartica_y_cota_negativa_823}):} Certifica la descomposición~\eqref{eq:barrera} y las cotas negativas sucesivas $Q(F) \le -81$ ($F^2 \ge 2$), $Q(F) \le -8\,992$ ($F^2 \ge 9$) y $Q(F) \le -925\,408$ ($F^2 \ge 81$).
+  \item \textbf{Motor 2 (\path{exclusion_exponente_cero_y_cota_F_823}):} Prueba directamente que $k_1 = 0$ ($w_1 w_2 = 1$) contradice $A, B > 0$ sin apelar a~\eqref{eq:barrera}, y que todo primo impar con $k_1 \ge 1$ satisface $p^{2 k_1} \ge 9$.
+  \item \textbf{Motor 3 (\path{generalizacion_todo_exponente_y_signos_823}):} Extiende el cierre incondicional a todo exponente $e \in \mathbb{N}$ (par o impar) y ambos signos $F = \pm p^e$, cubriendo ambos signos de $g$ y $L_A$.
+  \item \textbf{Motor 4 (\path{invariantes_145_y_obstaculo_mod64_823}):} Certifica $145 = 5 \cdot 29 = 1^2 + 12^2 = 8^2 + 9^2$, $19\,584 = 4\,896 \cdot 4 = 2^7 \cdot 3^2 \cdot 17$, $19\,584 - 1\,024 = 128 \cdot 145$ y la equivalencia exacta $64 \mid F^2 - 1 \iff F \bmod 32 \in \{1, 31\}$.
+  \item \textbf{Motor 5 (\path{necesidad_hipotesis_y_testigos_823}):} Exhibe tres testigos constructivos (Tabla~2) que muestran la necesidad de $B > 0$, de $F^2 \ge 2$ y de la primalidad de $p$.
+\end{enumerate}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|l|}
+\hline
+Hipótesis relajada & Testigo constructivo & Efecto verificado en Lean~4 \\
+\hline
+Positividad $B > 0$ & $(g, L_A, A, B, w_1, w_2, p, k_1) = (1, 1, 1, 0, 1, 1, 3, 0)$ & Satisface todas las ecuaciones de \#823 \\
+Cota $F^2 \ge 2$ & $F = 1$ en~\eqref{eq:barrera} & $Q(1) = +32 > 0$ (sin contradicción) \\
+Primalidad de $p$ & $w_1 = 3 < w_2 = 5$, $w_1 w_2 = 15$ & $\gcd(3, 5) = 1$ pero $w_1 \neq 1$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos constructivos de necesidad de hipótesis certificados en el Motor~5.}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La compilación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) con Lean~4.36.0 + Mathlib, obteniendo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide} y exclusivamente axiomas estándar. La verificación simbólica independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_823_sympy.py}) arrojó \path{ALL_OK}.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{5.2cm}|p{5.2cm}|p{4.4cm}|}
+\hline
+Declaración en Lean 4 & Contenido matemático certificado & Axiomas (\path{#print axioms}) \\
+\hline
+\path{cierre_incondicional_mG145_F_eq_p_pow_2k1} & Teorema~\#823: cierre incondicional de $m_G = 145$ en $F = p^{2 k_1}$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{identidad_cuartica_y_cota_negativa_823} & Identidad cuártica~\eqref{eq:barrera} y cotas $-81, -8\,992, -925\,408$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{exclusion_exponente_cero_y_cota_F_823} & Exclusión de $k_1 = 0$ bajo $A, B > 0$ y cota $9 \le p^{2 k_1}$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{generalizacion_todo_exponente_y_signos_823} & Extensión a todo exponente $e \in \mathbb{N}$ y ambos signos $\pm p^e$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{invariantes_145_y_obstaculo_mod64_823} & Invariantes de $145, 19\,584$ y equivalencia $64 \mid F^2 - 1$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{necesidad_hipotesis_y_testigos_823} & Testigos de necesidad de $B > 0$, $F^2 \ge 2$ y primalidad de $p$ & \path{[propext]} \\
+\path{teorema_823_maestro} & Teorema Maestro unificado del paquete \#823 & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre las declaraciones verificadas en Lean~4.36.0 + Mathlib y sus axiomas.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} T. Cain, \emph{Magic squares of squares}, notas técnicas y resultados de congruencias para cuadrados mágicos $3 \times 3$, 2019.
+\bibitem{romeyamagishi2021} N. Rome y S. Yamagishi, \emph{On the existence of a magic square of squares}, 2021.
+\bibitem{auelsinger2024} A. Auel y M. Singer, \emph{Rational points on varieties of magic squares of squares}, 2024.
+\bibitem{milo_fuente} G. A. Rojas Avilés (MILO), \path{FORMAL_N3/PellM145_8_47.lean}, líneas 190--209 (Sección~8.47, Teorema~\#823 \path{cierre_incondicional_mG145_F_eq_p_pow_2k1}), Honda, Tolima, Colombia, 2026.
+\bibitem{milo_demo} G. A. Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#823 (\path{cierre_incondicional_mG145_F_eq_p_pow_2k1})}, documento adjunto \path{Demostracion_Completa_Teorema_823.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

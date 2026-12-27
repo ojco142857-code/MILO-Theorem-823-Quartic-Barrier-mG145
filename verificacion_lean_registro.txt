@@ -1,0 +1,27 @@
+=== COMPILACION LEAN 4.36.0 + MATHLIB (EN SERIE, -j 1, LEAN_NUM_THREADS=1) ===
+FECHA: 2026-12-26 20:31:33
+--- Teorema823CierreIncondicionalMG145.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_47.PellM145.cierre_incondicional_mG145_F_eq_p_pow_2k1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+--- Teorema823CierreIncondicionalMG145Verificado.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_47.PellM145.cierre_incondicional_mG145_F_eq_p_pow_2k1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema823Verificado.identidad_cuartica_y_cota_negativa_823' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema823Verificado.exclusion_exponente_cero_y_cota_F_823' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema823Verificado.generalizacion_todo_exponente_y_signos_823' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema823Verificado.invariantes_145_y_obstaculo_mod64_823' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema823Verificado.necesidad_hipotesis_y_testigos_823' depends on axioms: [propext]
+'MILO.Teorema823Verificado.teorema_823_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0
